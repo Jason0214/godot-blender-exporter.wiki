@@ -1,17 +1,19 @@
 [godot-blender-exporter](https://github.com/godotengine/godot-blender-exporter) has not been well maintained since Sep. 2019. During the time, Blender went from 2.80-alpha to 2.81 release, Godot had 3.2 released. The addon becomes not compatible with both these two ends and gets unusable. This is the development plan to fix the current issues and get the addon back on track.
 
 ### Current Stage of godot-blender-exporter
-- Exporting of **Mesh**, **Bone**, **Physics** and **Shape Key** are overall stable
-- **Light** is not very usable, due to 
-  1. some property mismatches between Godot and Blender
-  2. the hardness exporting a CYCLE light. However, looks like most users do not care much about exporting it.
-- **Animation** has a lot of issues and is always very tricky to fix. Mainly because the current design is poor. The part of code turning on/off NLA is very error-prone. Besides, the simplest skeleton animation is exported by evaluate frame data (instead of baking), it is fragile and can be easily broken by some animation configuration not covered by this addon
-- **Spatial Material**: the current workflow is good enough
+- Exporting of **Mesh**, **Bone**, **Physics** and **Shape Key** are overall stable.
+- **Light** is not very usable, due to (1) Some property mismatches between Godot and Blender (2)The hardness of exporting a CYCLE light. However, looks like very few users are using this addon to export lights.
+- **Animation** has a lot of issues and is always very tricky to fix. There are mainly two reasons:
+  1. The part of code turning on/off NLA is over complex and very error-prone.
+  2. The simplest skeleton animation is exported by directly evaluating frame data (instead of baking). Baking is only turned on under certain conditions (for example, with IK constraints). Those conditions are not all covered. 
+- **Spatial Material**: the current workflow is good.
 - **Shader Material**: 
-  - the infrastructure to export Blender CYCLE/EEVEE material to Godot ScriptShader is present (actually I am pretty happy with it). 
-  - However, there are still a lot of nodes have not been supported yet and some ShaderNode are not conformed well between Blender and Godot. Better to have some experts on Artistic to improve it. Besides, the approach itself is arguable. The exported ScriptShader is basically not editable by user (hard to read) and some people don't like it. 
-  - Until the addon can be made very well to allow a smooth transfer from Blender to Godot, it is not very usable. Another thoughts is to export material as VisualShader, which is more user-friendly. There is some deprecated work about VisualShader and can be picked up anytime. But overall, material should not be prioritized high before animation bugs getting fixed.
-- **Regression Tests**: Currently regression testing is done by doing a `diff` between ESCN exported from `HEAD` and a checked-in reference ESCN. It has been useful to catch errors. However, it is too 'sensitive', a different Blender minor version or running on a different platform would break it. It also not friendly for developers, any change made (even correct ones) would break the test and need manually update the reference ESCN.  
+  - The infrastructure to export Blender CYCLE/EEVEE material to Godot ScriptShader is overall good.
+  - However, there are still a lot of nodes have not been supported yet and most ShaderNode are not conformed well between Blender and Godot. May need some help from artistic experts to improve it. 
+  - Another issue is that ScriptShader is almost impossible for user to edit. Until an almost perfect ScriptShader exporting being done, user may still find it uncomfortable to use.
+  - Plan to move on to user-editable VisualShader. (some deprecated work exists)
+- **Node**: TODO
+- **Regression Tests**: Currently performing regression testing is doing a `diff` between ESCN exported from `HEAD` and a checked-in reference ESCN. It has been useful to catch errors, however, it is too 'sensitive'. A different Blender minor version or running on a different platform would break it. Also it is not easy to use development, as any change (either good or bad change) may break the test and requires a update in the reference ESCN by hand.  
 
 
 ### Issues in category
@@ -27,10 +29,10 @@
 
 ### Ideas on refactor
 
-- The animation part needs to be redone. Exporting all the animation(action) with baking. 
-- Add an isolate module to handle all the accessing of Blender node information. So that even if Blender breaks its python API again in following releases, we don't need to going to every corner to change them.
+- Redo animation exporting. Will export all the animation(action) with baking. Redo `AnimationPlayer` node as well (fix [#281](https://github.com/godotengine/godot-blender-exporter/issues/281)).
+- Add wrappers for all the accessed `bpy` objects. Ideally, it will avoid any changes in the main part when Blender changes its python API.
 - Separate exporting into three stages.
-  1. 
+  1. Build scene tree, filter unexported node based on config. Build a map from 
   2. 
   3.  
 
