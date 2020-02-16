@@ -32,9 +32,6 @@
 - Redo animation exporting. Will export all the animation(action) with baking. Redo `AnimationPlayer` node as well (fix [#281](https://github.com/godotengine/godot-blender-exporter/issues/281)).
 - Add wrappers for all the accessed `bpy` objects. Ideally, it will avoid any changes in the main part when Blender changes its python API.
 - Separate exporting into three stages.
-  1. Build scene tree, filter unexported node based on config. Build a map from 
-  2. 
-  3.  
-
-
-### Plan
+  1. Build scene tree, filter unexported node based on configs. Build a map from Blender object Godot node
+  2. Export each Blender object and data into Godot storage format, then assign to its mapped Godot node
+  3. Dump the whole tree into ESCN file
